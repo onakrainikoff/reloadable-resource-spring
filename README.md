@@ -35,12 +35,12 @@ Maven:
 <dependency>
     <groupId>com.github.onakrainikoff</groupId>
     <artifactId>reloadable-resource-spring</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
 </dependency>
 <dependency>
     <groupId>com.github.onakrainikoff</groupId>
     <artifactId>reloadable-resource-4j</artifactId>
-    <version>1.2.0</version>
+    <version>1.2.1</version>
 </dependency>
 ```
 
@@ -53,8 +53,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.onakrainikoff:reloadable-resource-spring:1.0.0'
-    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.2.0'
+    implementation 'com.github.onakrainikoff:reloadable-resource-spring:1.1.0'
+    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.2.1'
 }
 ```
 
@@ -150,7 +150,26 @@ private ExampleBean exampleBean;
 ## Annotations
 
 1. `@ReloadableBean(resourceId)` marks a Spring bean to reload by the `ReloadableResourceManager` when the resource with `resourceId` changes.
-2. `@ReloadableValue` marks the field or method that receives the resource value. Only one field or method may be annotated.
+2. `@ReloadableValue` marks the field or method that receives the resource value. Only one field or method may be annotated. The annotated method can have 1-3 params:
+```java
+// ... 
+    @ReloadableValue
+    public void setData(T newData) {
+        // process only new loaded data 
+    }
+// ... 
+    @ReloadableValue
+    public void setData(T newData, T oldData) {
+        // process new and previous loaded data,
+        // this can be convenient if you need comparing.
+    }
+// ... 
+    @ReloadableValue
+    public void setData(T newData, T oldData, MyReloadableBean oldBean) {
+        // process new and previous loaded data,
+        // and you can access to previous bean object - this can be convenient if the data loader sends only deltas, and you need accumulating.
+    }
+```
 
 Annotations can be used in classes, superclasses and interfaces.
 

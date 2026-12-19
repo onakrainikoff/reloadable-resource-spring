@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Component
-class AnnotatedSuperClassTestDataLoader implements DataLoader<Long> {
+public class AnnotatedSuperClassTestDataLoader implements DataLoader<Long> {
     private AtomicLong value = new AtomicLong();
     private volatile LocalDateTime valueLastModified = LocalDateTime.now();
 

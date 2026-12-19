@@ -19,6 +19,7 @@ import org.springframework.util.ReflectionUtils;
 import ru.on8off.reloadable.resource.ManagedReloadableResource;
 import ru.on8off.reloadable.resource.ReloadableException;
 import ru.on8off.reloadable.resource.listener.ReloadableListener;
+import ru.on8off.reloadable.resource.listener.SetNewAndOldDataValueTo;
 import ru.on8off.reloadable.resource.listener.SetNewDataValueTo;
 
 import java.lang.annotation.Annotation;
@@ -219,30 +220,15 @@ public class ReloadableResourceManager implements BeanPostProcessor, BeanFactory
                 throw new ReloadableException(e);
             }
         }
-        if (!annotatedFields.isEmpty()) {
-            Field field = annotatedFields.get(0);
-            ReflectionUtils.makeAccessible(field);
-            ReflectionUtils.setField(field, bean, firstValue);
-        } else {
-            Method method = annotatedMethods.get(0);
-            ReflectionUtils.makeAccessible(method);
-            ReflectionUtils.invokeMethod(method, bean, firstValue);
-        }
-
+        invoke(bean, annotatedFields, annotatedMethods, firstValue, null, null);
         // add reloadable listener to create new bean instance with new ReloadableValue
-        reloadableResource.getListeners().add(new SetNewDataValueTo<>(newValue -> {
+        reloadableResource.getListeners().add(new SetNewAndOldDataValueTo<Object>((newValue, oldValue) -> {
             // initialize new bean instance
             Object newBean = beanFactory.createBean(beanClass);
-            // set new ReloadableValue
-            if (!annotatedFields.isEmpty()) {
-                Field field = annotatedFields.get(0);
-                ReflectionUtils.setField(field, newBean, reloadableResource.getDataValue());
-            } else {
-                Method method = annotatedMethods.get(0);
-                ReflectionUtils.invokeMethod(method, newBean, reloadableResource.getDataValue());
-            }
-            // swap
             Object oldBean =  targetSource.getTarget();
+            // set ReloadableValue
+            invoke(newBean, annotatedFields, annotatedMethods, newValue, oldValue, oldBean);
+            // swap
             targetSource.swap(newBean);
             beans.put(beanName, newBean);
             // destroy old bean instance
@@ -269,6 +255,31 @@ public class ReloadableResourceManager implements BeanPostProcessor, BeanFactory
         });
     }
 
+    protected void invoke (
+            Object bean,
+            List<Field> annotatedFields,
+            List<Method> annotatedMethods,
+            Object newValue,
+            Object oldValue,
+            Object oldBean
+    ) {
+        if (!annotatedFields.isEmpty()) {
+            Field field = annotatedFields.get(0);
+            ReflectionUtils.makeAccessible(field);
+            ReflectionUtils.setField(field, bean, newValue);
+        } else {
+            Method method = annotatedMethods.get(0);
+            ReflectionUtils.makeAccessible(method);
+            int paramCount = method.getParameterCount();
+            if (paramCount == 3) {
+                ReflectionUtils.invokeMethod(method, bean, newValue, oldValue, oldBean);
+            } else if (paramCount == 2) {
+                ReflectionUtils.invokeMethod(method, bean, newValue, oldValue);
+            } else {
+                ReflectionUtils.invokeMethod(method, bean, newValue);
+            }
+        }
+    }
 
     /**
      * Finds fields carrying the specified annotation, including inherited
