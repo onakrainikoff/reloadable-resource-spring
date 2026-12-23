@@ -1,4 +1,7 @@
+**English** | [Русский](README.ru.md)
+
 # reloadable-resource-spring
+
 [![](https://jitpack.io/v/onakrainikoff/reloadable-resource-spring.svg)](https://jitpack.io/#onakrainikoff/reloadable-resource-spring)
 
 `reloadable-resource-spring` is a Spring integration of the [reloadable-resource-4j](https://github.com/onakrainikoff/reloadable-resource-4j) library.
@@ -11,7 +14,7 @@
 - Mapping loaded data to Java types using built-in or custom mappers.
 - Listeners mechanism for observing data reload events.
 
-See also [reloadable-resource-4j  documentation](https://github.com/onakrainikoff/reloadable-resource-4j).
+See also [reloadable-resource-4j](https://github.com/onakrainikoff/reloadable-resource-4j/blob/main/README.md) documentation.
 
 ## Requirements
 
@@ -35,12 +38,12 @@ Maven:
 <dependency>
     <groupId>com.github.onakrainikoff</groupId>
     <artifactId>reloadable-resource-spring</artifactId>
-    <version>1.1.0</version>
+    <version>1.3.0</version>
 </dependency>
 <dependency>
     <groupId>com.github.onakrainikoff</groupId>
     <artifactId>reloadable-resource-4j</artifactId>
-    <version>1.2.1</version>
+    <version>1.3.0</version>
 </dependency>
 ```
 
@@ -53,12 +56,12 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.onakrainikoff:reloadable-resource-spring:1.1.0'
-    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.2.1'
+    implementation 'com.github.onakrainikoff:reloadable-resource-spring:1.3.0'
+    implementation 'com.github.onakrainikoff:reloadable-resource-4j:1.3.0'
 }
 ```
 
-## Usage sample
+## Usage
 
 1. Annotate your bean class with @ReloadableBean and @ReloadableValue:
 
@@ -140,9 +143,9 @@ public class SpringConfiguration {
 @Autowired
 private ExampleBean exampleBean;
 //..
-    public void test() {
-        System.out.println(exampleBean.getData());
-    }
+public void test() {
+    System.out.println(exampleBean.getData());
+}
 //..
 }
 ```
@@ -180,16 +183,16 @@ ReloadableResourceConfiguration describes reloadable resource:
 | Properties | Purpose |
 |---|---|
 | `resourceId` | unique identifier used to associate this reloadable resource with `@ReloadableBean`-annotated beans|
-| `dataLoader` | loader used to retrieve resource data. More about `DataLoader` and `DataMapper` [see](https://github.com/onakrainikoff/reloadable-resource-4j#usage) |
+| `dataLoader` | loader used to retrieve resource data. More about `DataLoader` and `DataMapper` [see](https://github.com/onakrainikoff/reloadable-resource-4j/blob/main/README.md#usage) |
 | `period` and `periodTimeUnit`| interval between resource reload attempts|
-| `lazyMode` | if true - related beans will be created with value=null and first resource data loading will be performed asynchronous only after bean initialization|
-| `disabled` | if true - this resource is not creating and reloading by the manager. Related beans will be created but setting value process will never be called|
+| `lazyMode` | if true (default false)- related beans will be created with value=null and first resource data loading will be performed asynchronous only after bean initialization|
+| `disabled` | if true (default false) - this resource is not creating and reloading by the manager. Related beans will be created but setting value process will never be called|
 | `listeners` | listeners are notified of the results of reloading only this resource|
 
 
 ## DataLoader
 
-DataLoader loads a resource data, optionally using the previous source modification time to avoid reloading unchanged data. More about `DataLoader` and `DataMapper` [see](https://github.com/onakrainikoff/reloadable-resource-4j#usage).
+DataLoader loads a resource data, optionally using the previous source modification time to avoid reloading unchanged data. More about `DataLoader` and `DataMapper` [see](https://github.com/onakrainikoff/reloadable-resource-4j/blob/main/README.md#usage).
 
 It is possible to define more than one `DataLoader` for reloadable resource like this:
 
@@ -249,8 +252,8 @@ For ReloadableResourceConfiguration with `disabled=true` the manager will not cr
 
 ## Dependencies
 
-| Dependency | Version | Purpose |
-|---|---:|---|
+| Dependency | Version |
+|---|---:|
 | `org.apache.commons:commons-lang3` | `3.18.0` |
 | `commons-io:commons-io` | `2.16.1` |
 | `org.apache.httpcomponents.client5:httpclient5` | `5.6.5` |
