@@ -61,6 +61,18 @@ dependencies {
 }
 ```
 
+Concept
+
+The `reloadable-resource-spring` library bridges the self-reloading resource mechanism from `reloadable-resource-4j` with the Spring bean lifecycle. Instead of polling resources manually, consumers work with standard Spring beans whose state is automatically refreshed whenever external data changes.
+
+The integration architecture relies on three core elements:
+
+- Configuration (`ReloadableResourceConfiguration`) — declaratively binds a unique resource identifier (`resourceId`), a data source (`DataLoader`), and a polling schedule.
+- Manager (`ReloadableResourceManager`) — the central orchestrator that handles background resource loading and manages the recreation of bound beans when new data arrives.
+- Declarative Beans (`@ReloadableBean` and `@ReloadableValue`) — standard Spring beans into which the manager injects up-to-date data upon initialization and on every subsequent resource reload.
+
+When a change is detected in the source, the manager instantiates a new bean, injects the fresh data (between the `Aware` and `@PostConstruct` lifecycle phases), swaps in the updated bean, and destroys the previous instance. Dependent components continue accessing the latest state seamlessly via standard dependency injection.
+
 ## Usage
 
 1. Annotate your bean class with @ReloadableBean and @ReloadableValue:
@@ -229,7 +241,7 @@ On the one hand, the manager creates reloadable resources and asynchronously pre
 On the other hand, it manages the lifecycle of beans marked as `@ReloadableBean`.
 
 ### Configuration
-The ReloadableResourceManager is defined only once for all reloadable resource in a  String application.
+The ReloadableResourceManager is defined only once for all reloadable resource in a Spring application.
 
 It is possible to append custom ReloadableListeners for all resources through the ReloadableResourceManager.
 
