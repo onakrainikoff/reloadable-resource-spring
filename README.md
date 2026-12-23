@@ -61,7 +61,7 @@ dependencies {
 }
 ```
 
-Concept
+## Concept
 
 The `reloadable-resource-spring` library bridges the self-reloading resource mechanism from `reloadable-resource-4j` with the Spring bean lifecycle. Instead of polling resources manually, consumers work with standard Spring beans whose state is automatically refreshed whenever external data changes.
 
